@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 from bs4 import BeautifulSoup
@@ -14,9 +15,11 @@ def extract_html(path: Path) -> str:
     for tag in soup.find_all(STRIP_TAGS):
         tag.decompose()
     text = soup.get_text(separator="\n")
-    # Collapse excessive blank lines
+    # Collapse runs of 3+ newlines to double-newlines (preserve paragraph boundaries)
+    text = re.sub(r'\n{3,}', '\n\n', text)
+    # Strip trailing whitespace per line
     lines = [line.strip() for line in text.splitlines()]
-    return "\n".join(line for line in lines if line)
+    return "\n".join(lines).strip()
 
 
 def extract_pdf(path: Path) -> str:

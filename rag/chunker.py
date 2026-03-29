@@ -1,3 +1,5 @@
+import re
+
 from rag.config import MAX_CHUNK_TOKENS, CHUNK_OVERLAP_TOKENS, MIN_CHUNK_TOKENS, APPROX_CHARS_PER_TOKEN
 
 
@@ -8,7 +10,7 @@ def _token_len(text: str) -> int:
 
 def _split_long_paragraph(paragraph: str, max_chars: int) -> list[str]:
     """Split a long paragraph on sentence boundaries."""
-    sentences = paragraph.replace(". ", ".\n").split("\n")
+    sentences = re.split(r'(?<=[a-z0-9])\. (?=[A-Z])', paragraph)
     chunks = []
     current = ""
     for sentence in sentences:

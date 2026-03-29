@@ -121,10 +121,15 @@ def run_query():
             break
 
         # Retrieve relevant chunks
-        results = collection.query(query_texts=[question], n_results=TOP_K)
+        n_results = min(TOP_K, collection.count())
+        results = collection.query(query_texts=[question], n_results=n_results)
         context_str, sources = _build_context(results)
 
         # Ask Claude
         print("\nThinking...")
-        answer = _ask_claude(client, question, context_str)
+        try:
+            answer = _ask_claude(client, question, context_str)
+        except anthropic.APIError as e:
+            print(f"\nError querying Claude: {e}\n")
+            continue
         _print_answer(answer, sources)
