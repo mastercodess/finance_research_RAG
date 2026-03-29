@@ -1,0 +1,4 @@
+rag/chroma_db/
+rag/.venv/
+__pycache__/
+.DS_Store
