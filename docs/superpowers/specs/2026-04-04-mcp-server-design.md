@@ -67,6 +67,8 @@ Semantic search across all indexed chunks.
     Snippet text up to 500 chars at a sentence boundary...
 ```
 
+**Zero results:** Returns `No results found for "query".` (with category noted if filtered). Never returns an empty string.
+
 ### `list_categories() -> str`
 
 Returns all category names with document counts.
@@ -106,7 +108,8 @@ computational_finance (12 papers):
 Returns chunk content for a specific paper, matched by fuzzy title search.
 
 - Searches ChromaDB metadata for papers whose title contains the query string (case-insensitive substring match)
-- Returns chunks concatenated with numbered separators
+- If multiple papers match, returns a disambiguation message listing the matching titles instead of guessing
+- If exactly one paper matches, returns chunks concatenated with numbered separators
 - Capped at `max_chunks` with a truncation note when exceeded
 
 **Return format:**
