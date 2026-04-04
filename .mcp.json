@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "trading-research": {
+      "type": "stdio",
+      "command": "/Users/Mig/Trading/finance_research/rag/.venv/bin/python",
+      "args": ["-m", "rag", "serve"],
+      "cwd": "/Users/Mig/Trading/finance_research"
+    }
+  }
+}
