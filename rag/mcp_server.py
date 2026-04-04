@@ -99,3 +99,52 @@ def search_papers(query: str, category: str | None = None, n_results: int = 5) -
         parts.append(f'[{i}] "{title}" ({cat}) — distance: {dist:.2f}\n    {snippet}')
 
     return "\n\n".join(parts)
+
+
+@mcp.tool()
+def list_categories() -> str:
+    """List all paper categories with document counts."""
+    all_metadata = _collection.get(include=["metadatas"])["metadatas"]
+
+    # Count unique source_files per category
+    category_files = defaultdict(set)
+    for meta in all_metadata:
+        category_files[meta["category"]].add(meta["source_file"])
+
+    lines = []
+    for cat in sorted(category_files):
+        count = len(category_files[cat])
+        lines.append(f"{cat}: {count} papers")
+
+    return "\n".join(lines)
+
+
+@mcp.tool()
+def list_papers(category: str | None = None) -> str:
+    """List all paper titles, optionally filtered by category.
+
+    Args:
+        category: Optional category filter (e.g. "risk_management").
+    """
+    if category:
+        result = _collection.get(where={"category": category}, include=["metadatas"])
+    else:
+        result = _collection.get(include=["metadatas"])
+
+    all_metadata = result["metadatas"]
+
+    # Group by category, count chunks per paper
+    cat_papers = defaultdict(lambda: defaultdict(int))
+    for meta in all_metadata:
+        cat = meta["category"]
+        title = meta["title"]
+        cat_papers[cat][title] += 1
+
+    lines = []
+    for cat in sorted(cat_papers):
+        papers = cat_papers[cat]
+        lines.append(f"{cat} ({len(papers)} papers):")
+        for title in sorted(papers):
+            lines.append(f"  - {title} ({papers[title]} chunks)")
+
+    return "\n".join(lines)
