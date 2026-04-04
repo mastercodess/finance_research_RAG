@@ -148,3 +148,64 @@ def list_papers(category: str | None = None) -> str:
             lines.append(f"  - {title} ({papers[title]} chunks)")
 
     return "\n".join(lines)
+
+
+@mcp.tool()
+def get_paper_summary(title: str, max_chunks: int = 20) -> str:
+    """Get the full content of a specific paper by title.
+
+    Uses case-insensitive substring matching. If multiple papers match,
+    returns a disambiguation list instead.
+
+    Args:
+        title: The paper title (or substring) to search for.
+        max_chunks: Maximum number of chunks to return (default 20).
+    """
+    all_metadata = _collection.get(include=["metadatas"])["metadatas"]
+
+    # Find matching papers (case-insensitive substring)
+    title_lower = title.lower()
+    matching_papers = {}
+    for meta in all_metadata:
+        if title_lower in meta["title"].lower():
+            key = meta["source_file"]
+            if key not in matching_papers:
+                matching_papers[key] = {
+                    "title": meta["title"],
+                    "category": meta["category"],
+                }
+
+    if not matching_papers:
+        return f'No paper found matching "{title}".'
+
+    if len(matching_papers) > 1:
+        lines = [f'Multiple papers match "{title}". Please be more specific:\n']
+        for info in matching_papers.values():
+            lines.append(f'  - "{info["title"]}" ({info["category"]})')
+        return "\n".join(lines)
+
+    # Exactly one match — retrieve its chunks
+    source_file = list(matching_papers.keys())[0]
+    info = matching_papers[source_file]
+
+    result = _collection.get(
+        where={"source_file": source_file},
+        include=["documents", "metadatas"],
+    )
+
+    documents = result["documents"]
+    total = len(documents)
+    show = min(total, max_chunks)
+
+    header = f'Paper: "{info["title"]}" ({info["category"]})'
+    if total > max_chunks:
+        header += f"\nShowing {show} of {total} chunks."
+
+    parts = [header, ""]
+    for i, doc in enumerate(documents[:show]):
+        parts.append(f"[{i + 1}/{show}]")
+        parts.append(doc)
+        if i < show - 1:
+            parts.append("\n---")
+
+    return "\n".join(parts)
