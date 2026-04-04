@@ -209,3 +209,8 @@ def get_paper_summary(title: str, max_chunks: int = 20) -> str:
             parts.append("\n---")
 
     return "\n".join(parts)
+
+
+def run_server():
+    """Start the MCP server over stdio."""
+    mcp.run()
