@@ -3,3 +3,4 @@ sentence-transformers
 anthropic
 beautifulsoup4
 pymupdf
+mcp
