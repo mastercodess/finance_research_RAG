@@ -1,4 +1,26 @@
-rag/chroma_db/
-rag/.venv/
+# Python
 __pycache__/
+*.py[cod]
+.venv/
+rag/.venv/
+*.egg-info/
+
+# Vector store — regenerated locally by `python -m rag ingest`
+rag/chroma_db/
+
+# Research corpus — papers are copyrighted by their publishers; never commit them.
+# Populate locally by dropping PDFs/HTML into category folders, or run
+# `python fetch_sample_corpus.py` to pull a small open-access sample from arXiv.
+*.pdf
+*.html
+sample_corpus/
+
+# Secrets / local config
+.env
+.claude/settings.local.json
+
+# Local planning docs not relevant to this repo
+docs/superpowers/specs/*ml-daytrading*
+
+# OS
 .DS_Store
